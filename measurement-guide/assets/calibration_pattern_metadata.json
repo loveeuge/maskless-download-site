@@ -1,0 +1,74 @@
+{
+  "purpose": "Raw DLP pixel spacing measurement on a non-photosensitive calibration target",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "coordinate_origin": "top_left, zero_based",
+  "centers_px": [
+    [
+      460,
+      240
+    ],
+    [
+      960,
+      240
+    ],
+    [
+      1460,
+      240
+    ],
+    [
+      460,
+      540
+    ],
+    [
+      960,
+      540
+    ],
+    [
+      1460,
+      540
+    ],
+    [
+      460,
+      840
+    ],
+    [
+      960,
+      840
+    ],
+    [
+      1460,
+      840
+    ]
+  ],
+  "horizontal_outer_pair_px": [
+    [
+      460,
+      540
+    ],
+    [
+      1460,
+      540
+    ]
+  ],
+  "horizontal_gap_px": 1000,
+  "vertical_outer_pair_px": [
+    [
+      960,
+      240
+    ],
+    [
+      960,
+      840
+    ]
+  ],
+  "vertical_gap_px": 600,
+  "adjacent_horizontal_gap_px": 500,
+  "adjacent_vertical_gap_px": 300,
+  "rotation_deg": 0,
+  "raw_pattern_requires_uv_keystone_disabled": true,
+  "dose_or_led_current_recommendation": null,
+  "sha256": "12f63d06aaba6e0a814bb1ebbd9b1827040e92ec0730bbd98453b7f558474c0f"
+}

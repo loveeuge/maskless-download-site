@@ -79,11 +79,9 @@ test("v2.1.5 notes retain download names and first-ON safety qualifications", ()
   assert.match(latest.body, /30 seconds/);
   assert.match(latest.body, /not a hardware-level elimination/);
   assert.match(latest.body, /Native DLL calls are synchronous/);
-  assert.match(message("ko", "specsSetupNote"), /v2\.1\.5/);
-  assert.match(message("en", "specsSetupNote"), /v2\.1\.5/);
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const script = readFileSync(new URL("../script.js", import.meta.url), "utf8");
-  assert.match(html, /MASKLESS LITHO v2\.1\.5/);
+  assert.match(html, /MASKLESS LITHO v2\.1\.6/);
   assert.match(script, /"v2\.1\.5": "2026-09-23T07:47:53Z"/);
   assert.doesNotMatch(html + script, /20260918-v214-1/);
 });
@@ -157,4 +155,23 @@ test("bundled English notes have English names and bodies", () => {
     assert.ok(entry.name && entry.body, tag);
     assert.doesNotMatch(entry.name + entry.body, /[가-힣]/, tag);
   }
+});
+
+test("v2.1.6 notes and current guidance match GDS view and crop behavior", () => {
+  const notes = JSON.parse(readFileSync(new URL("../release-notes.en.json", import.meta.url), "utf8"));
+  const latest = notes["v2.1.6"];
+  assert.equal(latest.name, "MASKLESS LITHO v2.1.6");
+  for (const name of ["maskless_v2_1_6.exe", "maskless_v2_1_6.zip", "maskless_v2_1_6_fast.zip", "SHA256SUMS.txt"]) {
+    assert.ok(latest.body.includes(name), name);
+  }
+  for (const label of ["Pan View", "Move Crop", "Fit View", "Go To Crop", "Calibration OFF"]) {
+    assert.ok(latest.body.includes(label), label);
+  }
+  assert.match(latest.body, /Pan View is the default/);
+  assert.match(latest.body, /preserving the actual crop coordinates/);
+  assert.match(latest.body, /single drawable top-level design/);
+  assert.match(latest.body, /Korean folder\/file paths/);
+  assert.match(latest.body, /does not claim a large-file performance fix/);
+  assert.match(latest.body, /without modifying the source GDS/);
+  for (const language of ["ko", "en"]) assert.match(message(language, "specsSetupNote"), /v2\.1\.6/);
 });

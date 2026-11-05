@@ -25,7 +25,7 @@ from reportlab.platypus import (
 )
 from reportlab.platypus.tableofcontents import TableOfContents
 
-VERSION = "2.1.5"
+VERSION = "2.1.6"
 WIDTH, HEIGHT = A4
 MARGIN = 48
 BODY_WIDTH = WIDTH - 2 * MARGIN
@@ -33,8 +33,8 @@ INK = colors.HexColor("#152c37")
 MUTED = colors.HexColor("#516672")
 TEAL = colors.HexColor("#007c74")
 PALE = colors.HexColor("#eaf5f3")
-PUBLIC_RELEASE = "https://github.com/loveeuge/maskless-download-site/releases/tag/v2.1.5"
-PRIVATE_RELEASE = "https://github.com/PLANCK-INC/MASKLESSLITHO/releases/tag/v2.1.5"
+PUBLIC_RELEASE = "https://github.com/loveeuge/maskless-download-site/releases/tag/v2.1.6"
+PRIVATE_RELEASE = "https://github.com/PLANCK-INC/MASKLESSLITHO/releases/tag/v2.1.6"
 SITES = {
     "ko": "https://loveeuge.github.io/maskless-litho-manual-20260604-1959/",
     "en": "https://loveeuge.github.io/maskless-litho-manual-en-v2105/",
@@ -175,7 +175,10 @@ class Builder:
             section = node.find_parent("section", class_="manual-section")
             # Keep the two calibration dialogs and profile guidance on one page.
             max_scale = 0.60 if section and section.get("id") == "uv-keystone" else 0.70
-            scale = min(BODY_WIDTH / width, 440 / height, max_scale)
+            # Leave room for the new navigation guidance and troubleshooting
+            # on the two GDS pages rather than orphaning the last bullets.
+            max_height = 350 if section and section.get("id") == "gds-import" else 440
+            scale = min(BODY_WIDTH / width, max_height / height, max_scale)
             picture = LinkedImage(path, width * scale, height * scale, SITES[self.language] + relative)
             self.images.append(relative)
             caption = node.find("figcaption")
@@ -235,7 +238,8 @@ class Builder:
 
     def story(self):
         sections = self.soup.select(".manual-section")
-        if len(sections) != 24 or self.soup.html.get("lang") != self.language:
+        if (len(sections) != 24 or self.soup.html.get("lang") != self.language
+                or f"v{VERSION}" not in self.soup.title.get_text()):
             raise ValueError("Unexpected manual version, language, or section count")
         story = [Spacer(1, 48), Paragraph("PLANCK INC", self.styles["label"]),
                  HRFlowable(width="100%", thickness=3, color=TEAL), Spacer(1, 42),
@@ -319,7 +323,7 @@ def main():
     pdfmetrics.registerFont(TTFont("Manual", str(args.font_dir / "malgun.ttf")))
     pdfmetrics.registerFont(TTFont("Manual-Bold", str(args.font_dir / "malgunbd.ttf")))
     pdfmetrics.registerFontFamily("Manual", normal="Manual", bold="Manual-Bold", italic="Manual", boldItalic="Manual-Bold")
-    reports = [Builder(source, language, args.date).build(args.output / f"MASKLESS_LITHO_v2_1_5_Manual_{language}.pdf")
+    reports = [Builder(source, language, args.date).build(args.output / f"MASKLESS_LITHO_v2_1_6_Manual_{language}.pdf")
                for language, source in (("ko", args.ko_source), ("en", args.en_source))]
     print(json.dumps(reports, ensure_ascii=False, indent=2))
 
