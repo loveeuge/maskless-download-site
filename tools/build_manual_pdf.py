@@ -25,7 +25,8 @@ from reportlab.platypus import (
 )
 from reportlab.platypus.tableofcontents import TableOfContents
 
-VERSION = "2.1.6"
+VERSION = "2.1.7"
+EXPECTED_SECTIONS = 26
 WIDTH, HEIGHT = A4
 MARGIN = 48
 BODY_WIDTH = WIDTH - 2 * MARGIN
@@ -33,8 +34,8 @@ INK = colors.HexColor("#152c37")
 MUTED = colors.HexColor("#516672")
 TEAL = colors.HexColor("#007c74")
 PALE = colors.HexColor("#eaf5f3")
-PUBLIC_RELEASE = "https://github.com/loveeuge/maskless-download-site/releases/tag/v2.1.6"
-PRIVATE_RELEASE = "https://github.com/PLANCK-INC/MASKLESSLITHO/releases/tag/v2.1.6"
+PUBLIC_RELEASE = f"https://github.com/loveeuge/maskless-download-site/releases/tag/v{VERSION}"
+PRIVATE_RELEASE = f"https://github.com/PLANCK-INC/MASKLESSLITHO/releases/tag/v{VERSION}"
 SITES = {
     "ko": "https://loveeuge.github.io/maskless-litho-manual-20260604-1959/",
     "en": "https://loveeuge.github.io/maskless-litho-manual-en-v2105/",
@@ -174,10 +175,15 @@ class Builder:
                 width, height = bitmap.size
             section = node.find_parent("section", class_="manual-section")
             # Keep the two calibration dialogs and profile guidance on one page.
-            max_scale = 0.60 if section and section.get("id") == "uv-keystone" else 0.70
+            section_id = section.get("id") if section else None
+            max_scale = {"uv-keystone": 0.50, "settings": 0.61}.get(section_id, 0.70)
             # Leave room for the new navigation guidance and troubleshooting
             # on the two GDS pages rather than orphaning the last bullets.
-            max_height = 350 if section and section.get("id") == "gds-import" else 440
+            max_height = {
+                "gds-import": 350, "display-safety": 223, "settings": 315, "test-mode": 307,
+            }.get(section_id, 440)
+            if relative.endswith("dxf-review-v2_1_7.png"):
+                max_height = 244
             scale = min(BODY_WIDTH / width, max_height / height, max_scale)
             picture = LinkedImage(path, width * scale, height * scale, SITES[self.language] + relative)
             self.images.append(relative)
@@ -194,12 +200,14 @@ class Builder:
             columns = len(rows[0])
             widths = [BODY_WIDTH * .28, BODY_WIDTH * .72] if columns == 2 else [BODY_WIDTH / columns] * columns
             table = Table(rows, colWidths=widths, repeatRows=1, hAlign="LEFT", spaceBefore=8, spaceAfter=13)
+            vertical_padding = 5 if len(rows) > 12 else 9
             table.setStyle(TableStyle([
                 ("BACKGROUND", (0, 0), (-1, 0), INK),
                 ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f1f6f6")]),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("LEFTPADDING", (0, 0), (-1, -1), 9), ("RIGHTPADDING", (0, 0), (-1, -1), 9),
-                ("TOPPADDING", (0, 0), (-1, -1), 9), ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+                ("TOPPADDING", (0, 0), (-1, -1), vertical_padding),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), vertical_padding),
                 ("LINEBELOW", (0, 0), (-1, -1), .3, colors.HexColor("#d5e0e3")),
             ]))
             return [table]
@@ -217,7 +225,12 @@ class Builder:
             heading = Paragraph(escape(clean(label)), self.styles["sub"])
             heading.bookmark = node["id"]
             heading.outline_level = 1
-            return [heading] + [flow for child in node.children for flow in self.blocks(child)]
+            # Start illustrated instructions and older release notes on fresh pages.
+            fresh_page = node["id"] in {"edition-tab-1", "align-wizard-tab-1",
+                                         "settings-tab-1", "settings-tab-3", "release-notes-tab-2"}
+            return ([PageBreak()] if fresh_page else []) + [heading] + [
+                flow for child in node.children for flow in self.blocks(child)
+            ]
         if "callout" in classes:
             return [self.paragraph(node, "warning" if "warn" in classes else "note")]
         if "badges" in classes:
@@ -238,7 +251,7 @@ class Builder:
 
     def story(self):
         sections = self.soup.select(".manual-section")
-        if (len(sections) != 24 or self.soup.html.get("lang") != self.language
+        if (len(sections) != EXPECTED_SECTIONS or self.soup.html.get("lang") != self.language
                 or f"v{VERSION}" not in self.soup.title.get_text()):
             raise ValueError("Unexpected manual version, language, or section count")
         story = [Spacer(1, 48), Paragraph("PLANCK INC", self.styles["label"]),
@@ -248,19 +261,19 @@ class Builder:
                  Paragraph(f"v{VERSION}  /  STANDARD EDITION", self.styles["label"]),
                  Paragraph(self.t("한글판", "English Edition") + f"  |  {self.date}", self.styles["intro"]),
                  Spacer(1, 34), Paragraph(self.t(
-                     "설치부터 DLP 출력, 첫 LED 확인, UV Keystone, GDS, Draw CAD 및 문제 해결까지.",
-                     "Installation, DLP output, first-projection confirmation, UV Keystone, GDS, Draw CAD, and troubleshooting."), self.styles["intro"]),
+                     "설치와 DLP 출력부터 GDS·DXF 가져오기, Draw CAD, Focus Assist, Smart Align, UV Keystone 및 문제 해결까지.",
+                     "Installation, DLP output, GDS and DXF import, Draw CAD, Focus Assist, Smart Align, UV Keystone and troubleshooting."), self.styles["intro"]),
                  Spacer(1, 16), Paragraph(self.t(
-                     "웹 매뉴얼의 24개 항목과 모든 탭을 수록한 오프라인 문서입니다. 화면 캡처는 UI 예시이며, 실제 UV 출력이나 광량을 검증한 결과가 아닙니다. 사용 전 안전 절차를 확인하십시오.",
-                     "An offline edition containing all 24 web-manual sections and every tab. Screenshots illustrate the UI; they do not verify actual UV output or irradiance. Review the safety procedures before use."), self.styles["note"]),
+                     f"웹 매뉴얼의 {len(sections)}개 항목과 모든 탭을 수록했습니다. 화면 캡처는 조작 예시입니다. 실제 UV 출력과 광량은 별도로 확인해야 합니다. 사용 전 안전 절차를 확인하십시오.",
+                     f"This offline edition includes all {len(sections)} sections and every tab of the web manual. Screenshots illustrate the controls. Verify UV output and irradiance separately. Review the safety procedures before use."), self.styles["note"]),
                  Spacer(1, 12), Paragraph(f'<link href="{SITES[self.language]}" color="#006d70">' + self.t("최신 웹 매뉴얼", "Online manual") + '</link>  /  <link href="https://loveeuge.github.io/maskless-download-site/" color="#006d70">' + self.t("프로그램 다운로드", "Software downloads") + '</link>', self.styles["body"]),
                  Paragraph(self.t("목차와 문서 내 링크를 누르면 해당 항목으로 이동합니다. 화면 이미지를 누르면 온라인 원본 이미지를 엽니다.", "Use the contents and internal links to navigate. Select a screenshot to open its full-resolution online original."), self.styles["caption"]), PageBreak()]
         heading = Paragraph(self.t("목차", "Contents"), self.styles["title"])
         heading.bookmark = "contents"
         story.append(heading)
         toc = TableOfContents()
-        toc.levelStyles = [ParagraphStyle("toc", fontName="Manual", fontSize=10, leading=14, leftIndent=0,
-                                         firstLineIndent=0, spaceBefore=2, spaceAfter=0, textColor=INK)]
+        toc.levelStyles = [ParagraphStyle("toc", fontName="Manual", fontSize=10, leading=12, leftIndent=0,
+                                         firstLineIndent=0, spaceBefore=0, spaceAfter=0, textColor=INK)]
         story += [toc, PageBreak()]
         for index, section in enumerate(sections, 1):
             if index > 1:
@@ -303,7 +316,7 @@ class Builder:
             "date": self.date, "source_site": SITES[self.language],
             "source_sha256": hashlib.sha256((self.source / "index.html").read_bytes()).hexdigest(),
             "sha256": hashlib.sha256(output.read_bytes()).hexdigest(), "bytes": output.stat().st_size,
-            "pages": len(reader.pages), "sections": 24, "tabs": len(self.tab_ids),
+            "pages": len(reader.pages), "sections": len(self.soup.select(".manual-section")), "tabs": len(self.tab_ids),
             "figure_placements": len(self.images), "unique_figures": len(set(self.images)),
             "text_blocks_checked": len(self.expected), "missing_text_blocks": len(missing),
             "external_release_links": "Public download mirror; application source remains private",
@@ -323,7 +336,7 @@ def main():
     pdfmetrics.registerFont(TTFont("Manual", str(args.font_dir / "malgun.ttf")))
     pdfmetrics.registerFont(TTFont("Manual-Bold", str(args.font_dir / "malgunbd.ttf")))
     pdfmetrics.registerFontFamily("Manual", normal="Manual", bold="Manual-Bold", italic="Manual", boldItalic="Manual-Bold")
-    reports = [Builder(source, language, args.date).build(args.output / f"MASKLESS_LITHO_v2_1_6_Manual_{language}.pdf")
+    reports = [Builder(source, language, args.date).build(args.output / f"MASKLESS_LITHO_v{VERSION.replace('.', '_')}_Manual_{language}.pdf")
                for language, source in (("ko", args.ko_source), ("en", args.en_source))]
     print(json.dumps(reports, ensure_ascii=False, indent=2))
 

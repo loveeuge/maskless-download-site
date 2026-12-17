@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
+  // Keep the compatible storage schema so saved measurements survive doc updates.
   const key = 'maskless-215-scale-guide-v1';
   const numericInputs = [...document.querySelectorAll('.numeric')];
   const fieldIds = [...numericInputs.map(e => e.id), 'lens-note', 'fit-layer'];
@@ -183,7 +184,7 @@
     if (!state.valid) return;
     const date = new Date();
     const record = {
-      record_type: 'measurement_notes_not_a_maskless_import_profile', program_version: '2.1.6',
+      record_type: 'measurement_notes_not_a_maskless_import_profile', program_version: '2.1.7',
       recorded_at_kst: date.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
       optical_conditions: $('lens-note').value, method: state.mode,
       measurements: Object.fromEntries(numericInputs.map(e => [e.id, e.value])),
