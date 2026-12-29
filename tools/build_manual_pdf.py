@@ -25,7 +25,7 @@ from reportlab.platypus import (
 )
 from reportlab.platypus.tableofcontents import TableOfContents
 
-VERSION = "2.1.7"
+VERSION = "2.1.8"
 EXPECTED_SECTIONS = 26
 WIDTH, HEIGHT = A4
 MARGIN = 48
@@ -43,7 +43,7 @@ SITES = {
 
 
 def clean(text):
-    return str(text).replace("\u2011", "-").replace("\u2013", "-").replace("\u2014", "-")
+    return str(text).replace("\u2011", "-").replace("\u2013", "-").replace("\u2014", "-").replace("\u2212", "-")
 
 
 def compact(text):
@@ -227,7 +227,8 @@ class Builder:
             heading.outline_level = 1
             # Start illustrated instructions and older release notes on fresh pages.
             fresh_page = node["id"] in {"edition-tab-1", "align-wizard-tab-1",
-                                         "settings-tab-1", "settings-tab-3", "release-notes-tab-2"}
+                                         "settings-tab-1", "settings-tab-3", "release-notes-tab-3",
+                                         "gds-import-tab-1", "gds-import-tab-2", "gds-import-tab-3"}
             return ([PageBreak()] if fresh_page else []) + [heading] + [
                 flow for child in node.children for flow in self.blocks(child)
             ]

@@ -1,21 +1,21 @@
 {
-  "version": "2.1.7",
+  "version": "2.1.8",
   "edition": "Standard Edition",
-  "updated": "2026-12-17",
+  "updated": "2026-12-29",
   "manuals": [
     {
       "language": "ko",
-      "pages": 39,
-      "bytes": 872526,
-      "sha256": "99c7d3a467f26f41f0ec5d89427588bd49ebed8d99e5b76a6703abbb77595145",
-      "file": "MASKLESS_LITHO_v2_1_7_Manual_ko.pdf"
+      "pages": 41,
+      "bytes": 981638,
+      "sha256": "9cecba219d43c4dba93f57da082fea63b36d2a157a45facfee3a6dba0c22f789",
+      "file": "MASKLESS_LITHO_v2_1_8_Manual_ko.pdf"
     },
     {
       "language": "en",
-      "pages": 39,
-      "bytes": 738448,
-      "sha256": "a88d425c369afe45e41d699566b992a94eb8292e61394e5c9e1f05a24898f976",
-      "file": "MASKLESS_LITHO_v2_1_7_Manual_en.pdf"
+      "pages": 41,
+      "bytes": 845159,
+      "sha256": "feec3c94069ec4dc8175a7cbf977e0f9c581c0e25ad50778fa5295ee5a4d9588",
+      "file": "MASKLESS_LITHO_v2_1_8_Manual_en.pdf"
     }
   ]
 }

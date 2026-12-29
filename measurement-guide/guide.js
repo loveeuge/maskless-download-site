@@ -184,7 +184,7 @@
     if (!state.valid) return;
     const date = new Date();
     const record = {
-      record_type: 'measurement_notes_not_a_maskless_import_profile', program_version: '2.1.7',
+      record_type: 'measurement_notes_not_a_maskless_import_profile', program_version: '2.1.8',
       recorded_at_kst: date.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
       optical_conditions: $('lens-note').value, method: state.mode,
       measurements: Object.fromEntries(numericInputs.map(e => [e.id, e.value])),

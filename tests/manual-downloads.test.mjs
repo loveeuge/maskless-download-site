@@ -8,7 +8,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("../downloads/manuals.json", import.meta.url), "utf8"));
 
 test("both published manual PDFs match their versioned manifest", () => {
-  assert.equal(manifest.version, "2.1.7");
+  assert.equal(manifest.version, "2.1.8");
   assert.deepEqual(manifest.manuals.map((manual) => manual.language), ["ko", "en"]);
   for (const manual of manifest.manuals) {
     const pdf = readFileSync(new URL(`../downloads/${manual.file}`, import.meta.url));
@@ -43,15 +43,15 @@ test("manual labels have accurate Korean fallbacks and complete English translat
     assert.equal(fallback, message("ko", key), key);
     assert.doesNotMatch(message("en", key), /[가-힣]/, key);
   }
-  assert.match(message("en", "manualNote"), /v2\.1\.7 Standard Edition/);
-  assert.match(message("ko", "manualNote"), /2026-12-17/);
+  assert.match(message("en", "manualNote"), /v2\.1\.8 Standard Edition/);
+  assert.match(message("ko", "manualNote"), /2026-12-29/);
 });
 
 test("deployment cache versions stay in sync", () => {
   const script = readFileSync(new URL("../script.js", import.meta.url), "utf8");
   const versions = [...(html + script).matchAll(/\?v=([\w-]+)/g)].map((match) => match[1]);
   assert.equal(versions.length, 5);
-  assert.deepEqual([...new Set(versions)], ["20261217-v217-1"]);
+  assert.deepEqual([...new Set(versions)], ["20261229-v218-1"]);
 });
 
 test("the measurement guide is reachable from the manuals section in both languages", () => {

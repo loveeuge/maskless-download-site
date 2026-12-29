@@ -81,7 +81,7 @@ test("v2.1.5 notes retain download names and first-ON safety qualifications", ()
   assert.match(latest.body, /Native DLL calls are synchronous/);
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const script = readFileSync(new URL("../script.js", import.meta.url), "utf8");
-  assert.match(html, /MASKLESS LITHO v2\.1\.7/);
+  assert.match(html, /MASKLESS LITHO v2\.1\.8/);
   assert.match(script, /"v2\.1\.5": "2026-09-23T07:47:53Z"/);
   assert.doesNotMatch(html + script, /20260918-v214-1/);
 });
@@ -176,7 +176,7 @@ test("historical v2.1.6 notes preserve GDS view and crop behavior", () => {
 
 });
 
-test("v2.1.7 copy covers DXF, alignment, manual focus and software-only TEST limits", () => {
+test("historical v2.1.7 notes cover DXF, alignment, manual focus and software-only TEST limits", () => {
   const notes = JSON.parse(readFileSync(new URL("../release-notes.en.json", import.meta.url), "utf8"));
   const latest = notes["v2.1.7"];
   assert.equal(latest.name, "MASKLESS LITHO v2.1.7");
@@ -190,11 +190,26 @@ test("v2.1.7 copy covers DXF, alignment, manual focus and software-only TEST lim
   assert.match(latest.body, /does not move the stage/);
   assert.match(latest.body, /does not provide autofocus/);
   for (const language of ["ko", "en"]) {
-    assert.match(message(language, "specsSetupNote"), /v2\.1\.7/);
+    assert.match(message(language, "specsSetupNote"), /v2\.1\.8/);
     assert.match(message(language, "specsSetupNote"), /ezdxf/);
     assert.match(message(language, "heroDescription"), /DXF.*Smart Calibration.*Mark Align.*Focus Assist/);
     assert.ok(message(language, "manualSafety").includes("TEST Mode"));
   }
   assert.match(message("en", "manualSafety"), /not a physical interlock/);
   assert.match(message("ko", "manualSafety"), /물리적 인터록이 아닙니다/);
+});
+
+
+test("v2.1.8 copy distinguishes source outlines, bounded selection and exact PNG review", () => {
+  const notes = JSON.parse(readFileSync(new URL("../release-notes.en.json", import.meta.url), "utf8"));
+  const current = notes["v2.1.8"];
+  assert.equal(current.name, "MASKLESS LITHO v2.1.8");
+  for (const term of ["Original", "Pattern Selection", "Include", "Base", "Subtract", "Exclude", "duplicates", "binary PNG", "0%", "95%", "100%", "Edit crop", "Apply PNG", "rotation", "maskless_v2_1_8.exe", "maskless_v2_1_8.zip", "maskless_v2_1_8_fast.zip", "SHA256SUMS.txt"]) assert.ok(current.body.includes(term), term);
+  assert.match(current.body, /explicit Base/);
+  assert.match(current.body, /not the final Boolean result/);
+  assert.match(current.body, /not a physical interlock/);
+  for (const language of ["ko", "en"]) {
+    assert.ok(message(language, "heroDescription").includes("Pattern Selection"));
+    assert.ok(message(language, "manualIntro").includes("Pattern Selection"));
+  }
 });
